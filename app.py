@@ -4,7 +4,7 @@ import uuid
 import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
-import matplotlib.font_manager as fm
+import japanize_matplotlib
 import gspread
 from google.oauth2.service_account import Credentials
 
@@ -44,19 +44,7 @@ CATEGORY_COLORS = {
     "その他": "#E6DCE0"   # ミルキーグレー
 }
 
-# -------------------------------------------------------------
-# 日本語フォント設定
-# -------------------------------------------------------------
-def setup_japanese_font():
-    font_candidates = ['Hiragino Sans', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'IPAGothic']
-    available_fonts = set(f.name for f in fm.fontManager.ttflist)
-    for font in font_candidates:
-        if font in available_fonts:
-            plt.rcParams['font.sans-serif'] = [font]
-            break
-    plt.rcParams['axes.unicode_minus'] = False
-
-setup_japanese_font()
+plt.rcParams['axes.unicode_minus'] = False
 
 # -------------------------------------------------------------
 # キキララ風デザインCSS（グラデーション背景・丸みカード・星屑風）
@@ -747,7 +735,6 @@ with tab_settings:
     settings_sorted = sorted(data.get("base_settings", []), key=lambda x: x["start_ym"])
     if settings_sorted:
         st.markdown("**登録済みの設定一覧**")
-        # ヘッダー行
         h1, h2, h3, h4 = st.columns([3.0, 2.0, 2.0, 1.2])
         h1.caption("適用期間")
         h2.caption("かず設定額")
@@ -805,7 +792,6 @@ with tab_settings:
     fixed_rules = data.get("fixed_rules", [])
     if fixed_rules:
         st.markdown("**登録済みの固定費一覧**")
-        # ヘッダー行
         fh1, fh2, fh3, fh4, fh5 = st.columns([2.2, 1.5, 1.5, 1.5, 1.2])
         fh1.caption("項目名")
         fh2.caption("金額")
