@@ -13,57 +13,35 @@ from google.oauth2.service_account import Credentials
 # -------------------------------------------------------------
 st.set_page_config(
     page_title="ふたりぐらし家計簿",
-    page_icon="🌿",
+    page_icon="🌟",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
 # -------------------------------------------------------------
-# パスワード認証ロック（2人だけがアクセスできるようにする）
+# キキララ風（リトルツインスターズ）パステルカラーパレット
 # -------------------------------------------------------------
-def check_password():
-    if st.session_state.get("authenticated", False):
-        return True
-
-    st.markdown("<br><br>", unsafe_allow_html=True)
-    col1, col2, col3 = st.columns([1, 1.5, 1])
-    with col2:
-        st.markdown("### 🌿 ふたりぐらし家計簿")
-        st.caption("2人専用の家計簿です。合言葉を入力してください。")
-        pwd = st.text_input("合言葉（パスワード）", type="password")
-        if st.button("ログイン", type="primary", use_container_width=True):
-            if pwd == st.secrets["app_password"]:
-                st.session_state["authenticated"] = True
-                st.rerun()
-            else:
-                st.error("合言葉が違います。")
-    return False
-
-if not check_password():
-    st.stop()
-
-# -------------------------------------------------------------
-# 北欧・無印風 カラーパレット
-# -------------------------------------------------------------
-BG_COLOR      = "#F8F7F4"
-CARD_BG       = "#FFFFFF"
-TEXT_MAIN     = "#222523"
-TEXT_SUB      = "#5F6360"
-ACCENT_GREEN  = "#4F735F"
-ACCENT_ORANGE = "#C86F51"
-ACCENT_BLUE   = "#416275"
-LINE_COLOR    = "#DCD8CE"
+BG_COLOR      = "#FFF8FA"  # グラフ用のやわらかいミルクピンク背景
+CARD_BG       = "rgba(255, 255, 255, 0.88)"
+TEXT_MAIN     = "#6E5B53"  # 画像の「THANK YOU」みたいな優しいブラウン
+TEXT_SUB      = "#9A8780"
+ACCENT_BLUE   = "#8EC5E8"  # キキのパステルブルー
+ACCENT_PINK   = "#F4A7B9"  # ララのパステルピンク
+ACCENT_PURPLE = "#C3B1E1"  # クマさんのラベンダー
+ACCENT_YELLOW = "#F6E08B"  # お星さまのパステルイエロー
+ACCENT_MINT   = "#A9D6C9"  # ゾウさんのパステルミント
+LINE_COLOR    = "#F2D7DF"
 
 CATEGORY_COLORS = {
-    "食料品": "#8BA888",
-    "外食":   "#E8A87C",
-    "日用品": "#7DA0B8",
-    "光熱費": "#D18D8D",
-    "家賃":   "#C8B88A",
-    "交通費": "#9C8EB9",
-    "娯楽費": "#B5A296",
-    "嗜好品": "#789E9E",
-    "その他": "#A4B0A0"
+    "食料品": "#A9D6C9",  # パステルミント
+    "外食":   "#F4A7B9",  # パステルピンク
+    "日用品": "#8EC5E8",  # パステルブルー
+    "光熱費": "#F6E08B",  # パステルイエロー
+    "家賃":   "#C3B1E1",  # パステルラベンダー
+    "交通費": "#B5D8F0",  # ベビーブルー
+    "娯楽費": "#F7C6D0",  # ベビーピンク
+    "嗜好品": "#D4C5EA",  # ライトラベンダー
+    "その他": "#E6DCE0"   # ミルキーグレー
 }
 
 # -------------------------------------------------------------
@@ -80,23 +58,119 @@ def setup_japanese_font():
 
 setup_japanese_font()
 
+# -------------------------------------------------------------
+# キキララ風デザインCSS（グラデーション背景・丸みカード・星屑風）
+# -------------------------------------------------------------
 st.markdown(f"""
 <style>
-    .stApp {{ background-color: {BG_COLOR}; color: {TEXT_MAIN}; }}
+    .stApp {{
+        background: linear-gradient(180deg, #DCF2FD 0%, #FFF8D8 48%, #FFE8F1 100%);
+        color: {TEXT_MAIN};
+    }}
+    h1, h2, h3, h4, p, span, label, div {{
+        color: {TEXT_MAIN};
+    }}
     .metric-card {{
         background-color: {CARD_BG};
-        border: 1px solid {LINE_COLOR};
-        border-radius: 10px;
+        border: 2px solid {LINE_COLOR};
+        border-radius: 18px;
         padding: 16px 18px;
         margin-bottom: 10px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        box-shadow: 0 4px 12px rgba(244, 167, 185, 0.18);
     }}
-    .metric-title {{ font-size: 0.85rem; font-weight: bold; color: {TEXT_SUB}; margin-bottom: 6px; }}
-    .metric-value {{ font-size: 1.35rem; font-weight: bold; }}
-    .metric-sub {{ font-size: 0.85rem; margin-top: 4px; color: {TEXT_SUB}; }}
-    div.stButton > button:first-child {{ border-radius: 6px; font-weight: bold; }}
+    .metric-title {{
+        font-size: 0.85rem;
+        font-weight: bold;
+        color: {TEXT_SUB};
+        margin-bottom: 6px;
+    }}
+    .metric-value {{
+        font-size: 1.35rem;
+        font-weight: bold;
+    }}
+    .metric-sub {{
+        font-size: 0.82rem;
+        margin-top: 4px;
+        color: {TEXT_SUB};
+    }}
+    .setting-row-card {{
+        background-color: rgba(255, 255, 255, 0.85);
+        border: 1.5px solid #F2D7DF;
+        border-radius: 14px;
+        padding: 10px 14px;
+        margin-bottom: 6px;
+        box-shadow: 0 2px 6px rgba(195, 177, 225, 0.12);
+    }}
+    div.stButton > button {{
+        border-radius: 20px !important;
+        border: 1.5px solid {ACCENT_PINK} !important;
+        background-color: #FFFFFF !important;
+        color: {TEXT_MAIN} !important;
+        font-weight: bold !important;
+        box-shadow: 0 2px 6px rgba(244, 167, 185, 0.2) !important;
+        transition: all 0.2s ease !important;
+    }}
+    div.stButton > button:hover {{
+        background-color: #FFF0F5 !important;
+        border-color: {ACCENT_BLUE} !important;
+    }}
+    div.stButton > button[kind="primary"] {{
+        background: linear-gradient(90deg, {ACCENT_PINK} 0%, {ACCENT_PURPLE} 100%) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+    }}
+    div.stButton > button[kind="primary"] * {{
+        color: #FFFFFF !important;
+    }}
+    .stTabs [data-baseweb="tab-list"] {{
+        gap: 8px;
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        background-color: rgba(255, 255, 255, 0.75);
+        border-radius: 16px 16px 0 0;
+        padding: 8px 16px;
+        border: 1.5px solid {LINE_COLOR};
+        border-bottom: none;
+    }}
+    .stTabs [aria-selected="true"] {{
+        background-color: #FFFFFF !important;
+        border-color: {ACCENT_PINK} !important;
+    }}
+    div[data-testid="stExpander"] {{
+        background-color: rgba(255, 255, 255, 0.85);
+        border-radius: 16px;
+        border: 1.5px solid {LINE_COLOR};
+    }}
 </style>
 """, unsafe_allow_html=True)
+
+# -------------------------------------------------------------
+# パスワード認証ロック（2人だけがアクセスできるようにする）
+# -------------------------------------------------------------
+def check_password():
+    if st.session_state.get("authenticated", False):
+        return True
+
+    st.markdown("<br><br>", unsafe_allow_html=True)
+    col1, col2, col3 = st.columns([1, 1.5, 1])
+    with col2:
+        st.markdown(f"""
+        <div class="metric-card" style="text-align:center; padding: 28px 24px;">
+            <h3 style="margin-bottom:4px;">🌟 ふたりぐらし家計簿 ☁️</h3>
+            <p style="font-size:0.88rem; color:{TEXT_SUB}; margin-bottom:16px;">2人専用の家計簿だよ。合言葉を入れてね</p>
+        </div>
+        """, unsafe_allow_html=True)
+        pwd = st.text_input("合言葉（パスワード）", type="password")
+        if st.button("ログイン ✨", type="primary", use_container_width=True):
+            if pwd == st.secrets["app_password"]:
+                st.session_state["authenticated"] = True
+                st.rerun()
+            else:
+                st.error("合言葉が違うみたい！")
+    return False
+
+if not check_password():
+    st.stop()
 
 # -------------------------------------------------------------
 # Googleスプレッドシート接続 ＆ データ読み書き
@@ -258,7 +332,7 @@ def calculate_total_account_balance(data):
 # セッション状態初期化
 # -------------------------------------------------------------
 if "data" not in st.session_state:
-    with st.spinner("スプレッドシートからデータを読み込み中..."):
+    with st.spinner("スプレッドシートからデータを読み込み中... ☁️"):
         st.session_state.data = load_data_from_sheets()
 
 today = datetime.date.today()
@@ -274,10 +348,10 @@ data = st.session_state.data
 # -------------------------------------------------------------
 head_l, head_r = st.columns([4, 1])
 with head_l:
-    st.title("🌿 ふたりぐらし家計簿")
+    st.title("🌟 ふたりぐらし家計簿 ☁️")
 with head_r:
     st.write("")
-    if st.button("🔄 最新データに更新", use_container_width=True):
+    if st.button("🔄 最新に更新", use_container_width=True):
         st.session_state.data = load_data_from_sheets()
         st.rerun()
 
@@ -359,28 +433,28 @@ with tab_main:
     with c1:
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-title">今月の総支出</div>
+            <div class="metric-title">✨ 今月の総支出</div>
             <div class="metric-value" style="color:{TEXT_MAIN};">¥{total_exp:,}</div>
         </div>""", unsafe_allow_html=True)
     with c2:
         st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-title">かずの精算 {k_status}</div>
-            <div class="metric-value" style="color:{ACCENT_GREEN};">振込 ¥{kazu_rem:,}</div>
+        <div class="metric-card" style="border-color:{ACCENT_BLUE};">
+            <div class="metric-title">💙 かずの精算 {k_status}</div>
+            <div class="metric-value" style="color:#5B9BD5;">振込 ¥{kazu_rem:,}</div>
             <div class="metric-sub">立替 ¥{kazu_spent:,}（目標 ¥{kazu_target:,}）</div>
         </div>""", unsafe_allow_html=True)
     with c3:
         st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-title">たまの精算 {t_status}</div>
-            <div class="metric-value" style="color:{ACCENT_ORANGE};">振込 ¥{tama_rem:,}</div>
+        <div class="metric-card" style="border-color:{ACCENT_PINK};">
+            <div class="metric-title">💗 たまの精算 {t_status}</div>
+            <div class="metric-value" style="color:#E07A96;">振込 ¥{tama_rem:,}</div>
             <div class="metric-sub">立替 ¥{tama_spent:,}（目標 ¥{tama_target:,}）</div>
         </div>""", unsafe_allow_html=True)
     with c4:
         st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-title">家計口座の現在残高</div>
-            <div class="metric-value" style="color:{ACCENT_BLUE};">¥{total_balance:,}</div>
+        <div class="metric-card" style="border-color:{ACCENT_PURPLE};">
+            <div class="metric-title">💜 家計口座の現在残高</div>
+            <div class="metric-value" style="color:#967EC8;">¥{total_balance:,}</div>
         </div>""", unsafe_allow_html=True)
 
     act1, act2, act3 = st.columns([1.5, 1.5, 1.5])
@@ -425,7 +499,7 @@ with tab_main:
             with fc5:
                 in_memo = st.text_input("内容 / 店名", placeholder="例：スーパー買い物")
 
-            submitted = st.form_submit_button("追加する", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("追加する ✨", type="primary", use_container_width=True)
             if submitted:
                 if in_amount <= 0:
                     st.warning("金額には1円以上を入力してください。")
@@ -441,7 +515,7 @@ with tab_main:
                     save_data_to_sheets(data)
                     st.rerun()
 
-    st.subheader(f"{st.session_state.current_year}年{st.session_state.current_month}月の明細一覧")
+    st.subheader(f"🌟 {st.session_state.current_year}年{st.session_state.current_month}月の明細一覧")
     if not cur_txs:
         st.info("この月の明細はまだ登録されていません。")
     else:
@@ -525,7 +599,7 @@ with tab_analytics:
         else:
             labels = list(cat_totals.keys())
             values = list(cat_totals.values())
-            colors = [CATEGORY_COLORS.get(lbl, "#B0B0B0") for lbl in labels]
+            colors = [CATEGORY_COLORS.get(lbl, "#E6DCE0") for lbl in labels]
 
             wedges, texts, autotexts = ax.pie(
                 values, labels=labels, autopct="%1.1f%%",
@@ -563,13 +637,13 @@ with tab_analytics:
                 vals = monthly_data[cat]
                 if sum(vals) > 0:
                     ax.bar(month_labels, vals, bottom=bottom, label=cat,
-                           color=CATEGORY_COLORS.get(cat, "#B0B0B0"), width=0.6)
+                           color=CATEGORY_COLORS.get(cat, "#E6DCE0"), width=0.6)
                     bottom = [b + v for b, v in zip(bottom, vals)]
 
             ax.set_title(f"{st.session_state.current_year}年 月別支出推移", fontsize=14, color=TEXT_MAIN, pad=12, fontweight="bold")
             ax.set_ylabel("支出金額 (円)", fontsize=10, color=TEXT_MAIN)
             ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=9)
-            ax.grid(axis="y", linestyle="--", alpha=0.5)
+            ax.grid(axis="y", linestyle="--", alpha=0.4, color=ACCENT_PINK)
             fig.tight_layout()
             st.pyplot(fig)
 
@@ -605,10 +679,10 @@ with tab_analytics:
             running_bal -= joint_m
             balances.append(running_bal)
 
-        ax.plot(months_labels, balances, marker="o", color=ACCENT_BLUE, linewidth=2.5, markersize=6)
+        ax.plot(months_labels, balances, marker="o", color=ACCENT_BLUE, linewidth=2.5, markersize=7)
         ax.set_title(f"{st.session_state.current_year}年 家計口座残高の推移", fontsize=14, color=TEXT_MAIN, pad=12, fontweight="bold")
         ax.set_ylabel("口座残高 (円)", fontsize=10, color=TEXT_MAIN)
-        ax.grid(True, linestyle="--", alpha=0.5)
+        ax.grid(True, linestyle="--", alpha=0.4, color=ACCENT_PURPLE)
 
         for x, y in zip(months_labels, balances):
             ax.annotate(f"¥{y:,}", (x, y), textcoords="offset points", xytext=(0, 8),
@@ -617,7 +691,7 @@ with tab_analytics:
         st.pyplot(fig)
 
 # =============================================================
-# ③ 設定画面
+# ③ 設定画面（行ごとの削除ボタン付き！）
 # =============================================================
 with tab_settings:
     st.subheader("① 家計口座のスタート時（初期）残高")
@@ -635,6 +709,9 @@ with tab_settings:
 
     st.divider()
 
+    # ---------------------------------------------------------
+    # ② 毎月家に入れる金額の設定（行ごとの削除ボタン付き）
+    # ---------------------------------------------------------
     st.subheader("② 毎月家に入れる金額の設定（期間履歴）")
     st.caption("※ 金額が変わる時は「いつから適用するか」を入力して保存すると、過去の月は当時の金額のまま保たれます。")
 
@@ -649,7 +726,7 @@ with tab_settings:
         with tc4:
             st.write("")
             st.write("")
-            save_tgt = st.form_submit_button("この年月から適用", use_container_width=True)
+            save_tgt = st.form_submit_button("この年月から適用", type="primary", use_container_width=True)
 
         if save_tgt:
             settings = data.setdefault("base_settings", [])
@@ -669,15 +746,35 @@ with tab_settings:
 
     settings_sorted = sorted(data.get("base_settings", []), key=lambda x: x["start_ym"])
     if settings_sorted:
-        rows_s = []
+        st.markdown("**登録済みの設定一覧**")
+        # ヘッダー行
+        h1, h2, h3, h4 = st.columns([3.0, 2.0, 2.0, 1.2])
+        h1.caption("適用期間")
+        h2.caption("かず設定額")
+        h3.caption("たま設定額")
+        h4.caption("操作")
+
         for i, s in enumerate(settings_sorted):
             start = s["start_ym"]
             period = f"{start} 〜 {settings_sorted[i+1]['start_ym']} の前月" if i + 1 < len(settings_sorted) else f"{start} 〜 現在適用中"
-            rows_s.append({"適用期間": period, "かず設定額": f"¥{s['kazu_target']:,}", "たま設定額": f"¥{s['tama_target']:,}"})
-        st.dataframe(pd.DataFrame(rows_s), use_container_width=True, hide_index=True)
+            r1, r2, r3, r4 = st.columns([3.0, 2.0, 2.0, 1.2])
+            with r1:
+                st.markdown(f"<div class='setting-row-card'>{period}</div>", unsafe_allow_html=True)
+            with r2:
+                st.markdown(f"<div class='setting-row-card'>¥{s['kazu_target']:,}</div>", unsafe_allow_html=True)
+            with r3:
+                st.markdown(f"<div class='setting-row-card'>¥{s['tama_target']:,}</div>", unsafe_allow_html=True)
+            with r4:
+                if st.button("🗑️ 削除", key=f"del_base_{start}_{i}", use_container_width=True):
+                    data["base_settings"] = [x for x in data.get("base_settings", []) if x["start_ym"] != start]
+                    save_data_to_sheets(data)
+                    st.rerun()
 
     st.divider()
 
+    # ---------------------------------------------------------
+    # ③ 固定費・家賃テンプレート（行ごとの削除ボタン付き）
+    # ---------------------------------------------------------
     st.subheader("③ 固定費・家賃テンプレート")
     with st.form("fixed_form", clear_on_submit=True):
         fxc1, fxc2, fxc3, fxc4, fxc5 = st.columns([1.5, 1.2, 1.2, 1.2, 1.3])
@@ -692,7 +789,7 @@ with tab_settings:
         with fxc5:
             st.write("")
             st.write("")
-            add_fx = st.form_submit_button("＋ 追加", use_container_width=True)
+            add_fx = st.form_submit_button("＋ 追加", type="primary", use_container_width=True)
 
         if add_fx and fx_name.strip():
             data.setdefault("fixed_rules", []).append({
@@ -707,17 +804,27 @@ with tab_settings:
 
     fixed_rules = data.get("fixed_rules", [])
     if fixed_rules:
-        df_fx = pd.DataFrame(fixed_rules)[["name", "amount", "category", "payer"]]
-        df_fx.columns = ["項目名", "金額", "費目", "支払元"]
-        df_fx["金額"] = df_fx["金額"].apply(lambda x: f"¥{x:,}")
-        st.dataframe(df_fx, use_container_width=True, hide_index=True)
+        st.markdown("**登録済みの固定費一覧**")
+        # ヘッダー行
+        fh1, fh2, fh3, fh4, fh5 = st.columns([2.2, 1.5, 1.5, 1.5, 1.2])
+        fh1.caption("項目名")
+        fh2.caption("金額")
+        fh3.caption("費目")
+        fh4.caption("支払元")
+        fh5.caption("操作")
 
-        del_idx = st.selectbox(
-            "削除したい固定費を選択",
-            range(len(fixed_rules)),
-            format_func=lambda i: f"{fixed_rules[i]['name']} (¥{fixed_rules[i]['amount']:,})"
-        )
-        if st.button("選択したテンプレートを削除"):
-            data["fixed_rules"].pop(del_idx)
-            save_data_to_sheets(data)
-            st.rerun()
+        for i, f in enumerate(fixed_rules):
+            fr1, fr2, fr3, fr4, fr5 = st.columns([2.2, 1.5, 1.5, 1.5, 1.2])
+            with fr1:
+                st.markdown(f"<div class='setting-row-card'>{f['name']}</div>", unsafe_allow_html=True)
+            with fr2:
+                st.markdown(f"<div class='setting-row-card'>¥{int(f['amount']):,}</div>", unsafe_allow_html=True)
+            with fr3:
+                st.markdown(f"<div class='setting-row-card'>{f['category']}</div>", unsafe_allow_html=True)
+            with fr4:
+                st.markdown(f"<div class='setting-row-card'>{f['payer']}</div>", unsafe_allow_html=True)
+            with fr5:
+                if st.button("🗑️ 削除", key=f"del_fx_{i}", use_container_width=True):
+                    data["fixed_rules"].pop(i)
+                    save_data_to_sheets(data)
+                    st.rerun()
