@@ -23,7 +23,7 @@ st.set_page_config(
 # -------------------------------------------------------------
 BG_COLOR      = "#FFF8FA"  # グラフ用のやわらかいミルクピンク背景
 CARD_BG       = "rgba(255, 255, 255, 0.88)"
-TEXT_MAIN     = "#6E5B53"  # 画像の「THANK YOU」みたいな優しいブラウン
+TEXT_MAIN     = "#6E5B53"  # 優しいブラウン
 TEXT_SUB      = "#9A8780"
 ACCENT_BLUE   = "#8EC5E8"  # キキのパステルブルー
 ACCENT_PINK   = "#F4A7B9"  # ララのパステルピンク
@@ -47,7 +47,7 @@ CATEGORY_COLORS = {
 plt.rcParams['axes.unicode_minus'] = False
 
 # -------------------------------------------------------------
-# キキララ風デザインCSS（グラデーション背景・丸みカード・星屑風）
+# キキララ風デザインCSS（グラデーション背景・均等カード・ボタン修正込み）
 # -------------------------------------------------------------
 st.markdown(f"""
 <style>
@@ -65,6 +65,10 @@ st.markdown(f"""
         padding: 16px 18px;
         margin-bottom: 10px;
         box-shadow: 0 4px 12px rgba(244, 167, 185, 0.18);
+        min-height: 118px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }}
     .metric-title {{
         font-size: 0.85rem;
@@ -89,7 +93,8 @@ st.markdown(f"""
         margin-bottom: 6px;
         box-shadow: 0 2px 6px rgba(195, 177, 225, 0.12);
     }}
-   /* 通常のボタン（削除・更新など） */
+
+    /* 通常のボタン（削除・更新・固定費一括反映など） */
     div.stButton > button,
     div.stFormSubmitButton > button {{
         border-radius: 20px !important;
@@ -123,6 +128,7 @@ st.markdown(f"""
     div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"] * {{
         color: #FFFFFF !important;
     }}
+
     .stTabs [data-baseweb="tab-list"] {{
         gap: 8px;
     }}
@@ -407,7 +413,7 @@ ym_str = f"{st.session_state.current_year}-{st.session_state.current_month:02d}"
 tab_main, tab_analytics, tab_settings = st.tabs([
     "📝 今月の入力・精算",
     "📊 分析グラフ",
-    "⚙️ 設定（固定費・家賃・拠出額）"
+    "⚙️ 設定（固定費・家賃・月額）"
 ])
 
 # =============================================================
@@ -436,29 +442,33 @@ with tab_main:
         <div class="metric-card">
             <div class="metric-title">✨ 今月の総支出</div>
             <div class="metric-value" style="color:{TEXT_MAIN};">¥{total_exp:,}</div>
+            <div class="metric-sub">&nbsp;</div>
         </div>""", unsafe_allow_html=True)
     with c2:
         st.markdown(f"""
         <div class="metric-card" style="border-color:{ACCENT_BLUE};">
             <div class="metric-title">💙 かずの精算 {k_status}</div>
             <div class="metric-value" style="color:#5B9BD5;">振込 ¥{kazu_rem:,}</div>
-            <div class="metric-sub">立替 ¥{kazu_spent:,}（目標 ¥{kazu_target:,}）</div>
+            <div class="metric-sub">立替 ¥{kazu_spent:,}（月額 ¥{kazu_target:,}）</div>
         </div>""", unsafe_allow_html=True)
     with c3:
         st.markdown(f"""
         <div class="metric-card" style="border-color:{ACCENT_PINK};">
             <div class="metric-title">💗 たまの精算 {t_status}</div>
             <div class="metric-value" style="color:#E07A96;">振込 ¥{tama_rem:,}</div>
-            <div class="metric-sub">立替 ¥{tama_spent:,}（目標 ¥{tama_target:,}）</div>
+            <div class="metric-sub">立替 ¥{tama_spent:,}（月額 ¥{tama_target:,}）</div>
         </div>""", unsafe_allow_html=True)
     with c4:
         st.markdown(f"""
         <div class="metric-card" style="border-color:{ACCENT_PURPLE};">
             <div class="metric-title">💜 家計口座の現在残高</div>
             <div class="metric-value" style="color:#967EC8;">¥{total_balance:,}</div>
+            <div class="metric-sub">&nbsp;</div>
         </div>""", unsafe_allow_html=True)
 
-    act1, act2, act3 = st.columns([1.5, 1.5, 1.5])
+    act0, act1, act2, act3 = st.columns(4)
+    with act0:
+        st.write("")
     with act1:
         new_k_paid = st.checkbox("かず 口座に入金完了", value=settle.get("kazu", False), key=f"chk_k_{ym_str}")
     with act2:
