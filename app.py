@@ -89,7 +89,9 @@ st.markdown(f"""
         margin-bottom: 6px;
         box-shadow: 0 2px 6px rgba(195, 177, 225, 0.12);
     }}
-    div.stButton > button {{
+   /* 通常のボタン（削除・更新など） */
+    div.stButton > button,
+    div.stFormSubmitButton > button {{
         border-radius: 20px !important;
         border: 1.5px solid {ACCENT_PINK} !important;
         background-color: #FFFFFF !important;
@@ -98,16 +100,27 @@ st.markdown(f"""
         box-shadow: 0 2px 6px rgba(244, 167, 185, 0.2) !important;
         transition: all 0.2s ease !important;
     }}
-    div.stButton > button:hover {{
+    div.stButton > button *,
+    div.stFormSubmitButton > button * {{
+        color: {TEXT_MAIN} !important;
+    }}
+    div.stButton > button:hover,
+    div.stFormSubmitButton > button:hover {{
         background-color: #FFF0F5 !important;
         border-color: {ACCENT_BLUE} !important;
     }}
-    div.stButton > button[kind="primary"] {{
+
+    /* 目立たせたいメインボタン（＋追加・追加する・ログイン・この年月から適用） */
+    div.stButton > button[kind="primary"],
+    div.stFormSubmitButton > button[kind="primary"],
+    div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"] {{
         background: linear-gradient(90deg, {ACCENT_PINK} 0%, {ACCENT_PURPLE} 100%) !important;
-        color: #FFFFFF !important;
         border: none !important;
+        color: #FFFFFF !important;
     }}
-    div.stButton > button[kind="primary"] * {{
+    div.stButton > button[kind="primary"] *,
+    div.stFormSubmitButton > button[kind="primary"] *,
+    div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"] * {{
         color: #FFFFFF !important;
     }}
     .stTabs [data-baseweb="tab-list"] {{
