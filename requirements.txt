@@ -4,3 +4,4 @@ matplotlib
 gspread
 google-auth
 japanize-matplotlib
+setuptools
